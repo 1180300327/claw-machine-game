@@ -3,114 +3,193 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 抓娃娃机 - Claw Machine</title>
+<title>🎮 抓娃娃机 - Claw Machine 3D</title>
 <style>
   :root {
-    --bg: #1a1a2e;
-    --cabinet: #e94560;
-    --cabinet-dark: #c23152;
-    --metal: #888;
-    --gold: #f0c040;
+    --theme-main: #e94560;
+    --theme-dark: #8b1a3a;
+    --theme-light: #ff6b81;
+    --theme-accent: #ffd700;
+    --theme-bg: #1a1a2e;
+    --theme-bg2: #0d0d2b;
+    --theme-title: #fff;
+    --theme-glow: rgba(233,69,96,0.8);
+    --theme-light-color: #fff;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; }
 
   body {
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 40%, #242440 100%);
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    font-family: 'Segoe UI','Microsoft YaHei',sans-serif;
     overflow-y: auto;
-    padding: 20px;
+    padding: 16px 10px;
   }
 
   .game-wrapper {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 14px;
+    max-width: 580px;
+    width: 100%;
   }
 
-  h1 {
+  /* ===== 主题选择器 ===== */
+  .theme-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .theme-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    font-size: 1.4em;
+    transition: all 0.3s;
+    position: relative;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .theme-btn:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.6);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .theme-btn.active {
+    border-color: #ffd700;
+    box-shadow: 0 0 16px rgba(255,215,0,0.6);
+    animation: themePulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes themePulse {
+    0%,100% { box-shadow: 0 0 12px rgba(255,215,0,0.4); }
+    50% { box-shadow: 0 0 24px rgba(255,215,0,0.9); }
+  }
+
+  .theme-btn .tooltip {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
     color: #fff;
-    font-size: 2.2em;
-    text-shadow: 0 0 20px rgba(233, 69, 96, 0.8), 0 0 40px rgba(233, 69, 96, 0.4);
-    letter-spacing: 4px;
+    font-size: 0.65em;
+    padding: 2px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
   }
 
+  .theme-btn:hover .tooltip { opacity: 1; }
+
+  /* ===== 机器外壳 ===== */
   .machine {
     position: relative;
-    width: 520px;
-    background: linear-gradient(180deg, #e94560 0%, #c23152 40%, #8b1a3a 100%);
-    border-radius: 24px;
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(180deg, var(--theme-light) 0%, var(--theme-main) 35%, var(--theme-dark) 100%);
+    border-radius: 22px;
     box-shadow:
-      0 0 0 8px #333,
-      0 0 0 12px #555,
-      0 0 0 16px #333,
-      0 10px 40px rgba(0,0,0,0.6);
-    padding: 16px 16px 0;
+      0 0 0 6px #2a2a2a,
+      0 0 0 10px #444,
+      0 0 0 14px #2a2a2a,
+      0 0 0 18px #555,
+      0 12px 48px rgba(0,0,0,0.7);
+    padding: 14px 14px 0;
+    transition: background 0.5s, box-shadow 0.5s;
+  }
+
+  /* 铆钉装饰 */
+  .machine::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 18px; right: 18px;
+    height: 4px;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,255,255,0.3) 0px,
+      rgba(255,255,255,0.3) 6px,
+      transparent 6px,
+      transparent 30px);
+    border-radius: 2px;
+    z-index: 2;
+    pointer-events: none;
   }
 
   /* 顶部装饰 */
   .machine-top {
-    background: linear-gradient(180deg, #ff6b81, #e94560);
-    border-radius: 16px 16px 0 0;
-    padding: 14px;
+    background: linear-gradient(180deg, var(--theme-light), var(--theme-main));
+    border-radius: 14px 14px 0 0;
+    padding: 10px 14px 6px;
     text-align: center;
     position: relative;
+    transition: background 0.5s;
   }
 
   .machine-top .title {
-    color: #fff;
-    font-size: 1.5em;
-    font-weight: bold;
-    letter-spacing: 6px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    color: var(--theme-title);
+    font-size: 1.35em;
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 0 20px var(--theme-glow);
   }
 
   .lights {
     display: flex;
     justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 5px;
   }
 
   .light {
-    width: 12px;
-    height: 12px;
+    width: 10px; height: 10px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 10px #fff, 0 0 20px #fff;
-    animation: blink 0.8s ease-in-out infinite alternate;
+    background: var(--theme-light-color);
+    box-shadow: 0 0 8px var(--theme-light-color), 0 0 18px var(--theme-light-color);
+    animation: blink 0.7s ease-in-out infinite alternate;
   }
-  .light:nth-child(2n) { animation-delay: 0.2s; }
-  .light:nth-child(3n) { animation-delay: 0.4s; }
-  .light:nth-child(4n) { animation-delay: 0.6s; }
+  .light:nth-child(2n) { animation-delay: 0.15s; }
+  .light:nth-child(3n) { animation-delay: 0.3s; }
+  .light:nth-child(4n) { animation-delay: 0.45s; }
+  .light:nth-child(5n) { animation-delay: 0.6s; }
 
   @keyframes blink {
-    from { opacity: 0.4; box-shadow: 0 0 4px #fff; }
-    to   { opacity: 1;   box-shadow: 0 0 16px #fff, 0 0 30px #fff; }
+    from { opacity: 0.3; box-shadow: 0 0 4px var(--theme-light-color); }
+    to   { opacity: 1; box-shadow: 0 0 14px var(--theme-light-color), 0 0 28px var(--theme-light-color); }
   }
 
-  /* 玻璃展示区 */
+  /* 玻璃区域 */
   .glass-area {
     position: relative;
-    background: linear-gradient(180deg, #1a1a3e 0%, #0d0d2b 100%);
-    border: 6px solid #444;
-    border-radius: 8px;
+    background: linear-gradient(180deg, var(--theme-bg) 0%, var(--theme-bg2) 100%);
+    border: 5px solid #3a3a3a;
+    border-radius: 6px;
     overflow: hidden;
-    box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.6);
+    transition: background 0.5s;
   }
 
-  .glass-area::before {
+  .glass-area::after {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.03) 100%);
+    top: -30%; left: 0; right: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, transparent 100%);
     pointer-events: none;
-    z-index: 5;
+    z-index: 10;
+    transform: skewY(-3deg);
   }
 
   canvas {
@@ -121,32 +200,27 @@
 
   /* 出物口 */
   .prize-chute {
-    background: #222;
+    background: #1a1a1a;
     border-radius: 0 0 12px 12px;
-    padding: 8px 16px 12px;
+    padding: 6px 16px 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border-top: 3px solid #444;
+    border-top: 2px solid #3a3a3a;
   }
 
-  .prize-chute .label {
-    color: #aaa;
-    font-size: 0.85em;
-    letter-spacing: 2px;
-  }
+  .prize-chute .label { color: #999; font-size: 0.8em; letter-spacing: 2px; }
 
   .prize-slot {
-    width: 60px;
-    height: 40px;
+    width: 54px; height: 36px;
     background: #000;
-    border-radius: 6px;
-    border: 2px solid #555;
+    border-radius: 5px;
+    border: 2px solid #444;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5em;
+    font-size: 1.4em;
   }
 
   /* 控制面板 */
@@ -154,74 +228,75 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 20px 16px;
-    gap: 12px;
+    padding: 8px 16px 6px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .score-display {
     color: #fff;
     text-align: center;
+    min-width: 60px;
   }
 
-  .score-display .score-label {
-    font-size: 0.75em;
-    color: #fbb;
-    letter-spacing: 2px;
-  }
+  .score-label { font-size: 0.7em; color: #fbb; letter-spacing: 2px; }
 
-  .score-display .score-value {
-    font-size: 1.8em;
+  .score-value {
+    font-size: 1.6em;
     font-weight: bold;
-    color: #ff0;
-    text-shadow: 0 0 10px rgba(255,255,0,0.6);
+    color: var(--theme-accent);
+    text-shadow: 0 0 10px rgba(255,215,0,0.6);
   }
 
   .coins-display {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     color: #ffd700;
-    font-size: 1.1em;
+    font-size: 0.9em;
     font-weight: bold;
   }
 
   .joystick-area {
     display: flex;
-    gap: 20px;
+    gap: 16px;
     align-items: center;
   }
 
+  /* D-Pad */
   .dpad {
     display: grid;
     grid-template-areas:
       ". up ."
       "left . right"
       ". down .";
-    grid-template-columns: 44px 44px 44px;
-    grid-template-rows: 44px 44px 44px;
-    gap: 3px;
+    grid-template-columns: 40px 40px 40px;
+    grid-template-rows: 40px 40px 40px;
+    gap: 2px;
   }
 
   .dpad button {
-    width: 44px;
-    height: 44px;
-    border: 2px solid #666;
-    background: linear-gradient(180deg, #555, #333);
-    color: #fff;
-    font-size: 1.3em;
+    width: 40px; height: 40px;
+    border: 2px solid #555;
+    background: linear-gradient(180deg, #4a4a4a, #2a2a2a);
+    color: #ddd;
+    font-size: 1.1em;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.1s;
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .dpad button:active {
-    background: #e94560;
-    border-color: #e94560;
-    box-shadow: 0 0 12px rgba(233,69,96,0.6);
-    transform: scale(0.93);
+    background: var(--theme-main);
+    border-color: var(--theme-light);
+    box-shadow: 0 0 14px var(--theme-glow);
+    transform: scale(0.92);
+    color: #fff;
   }
 
   .dpad .up    { grid-area: up; }
@@ -229,186 +304,271 @@
   .dpad .left  { grid-area: left; }
   .dpad .right { grid-area: right; }
 
+  /* 抓取按钮 */
   .grab-btn {
-    width: 72px;
-    height: 72px;
+    width: 66px; height: 66px;
     border-radius: 50%;
     border: 3px solid #f0c040;
-    background: radial-gradient(circle at 40% 35%, #ff4444, #c0392b);
+    background: radial-gradient(circle at 40% 35%, #ff5252, #c0392b);
     color: #fff;
-    font-size: 1.1em;
+    font-size: 1em;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 6px 0 #7a1a1a, 0 8px 20px rgba(0,0,0,0.5);
+    box-shadow: 0 5px 0 #7a1a1a, 0 7px 18px rgba(0,0,0,0.5);
     transition: all 0.1s;
     letter-spacing: 2px;
+    animation: grabGlow 2s ease-in-out infinite;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @keyframes grabGlow {
+    0%,100% { box-shadow: 0 5px 0 #7a1a1a, 0 7px 18px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 5px 0 #7a1a1a, 0 7px 28px rgba(255,80,80,0.7); }
   }
 
   .grab-btn:active {
     transform: translateY(4px);
-    box-shadow: 0 2px 0 #7a1a1a, 0 4px 10px rgba(0,0,0,0.5);
+    box-shadow: 0 1px 0 #7a1a1a, 0 3px 8px rgba(0,0,0,0.5);
   }
 
   .grab-btn:disabled {
-    background: #666;
-    border-color: #888;
-    box-shadow: 0 4px 0 #444;
+    background: #555;
+    border-color: #777;
+    box-shadow: 0 3px 0 #333;
     cursor: not-allowed;
-    color: #999;
+    color: #888;
+    animation: none;
   }
 
+  /* 投币按钮 */
   .insert-coin-btn {
-    padding: 10px 20px;
-    border-radius: 25px;
+    padding: 8px 16px;
+    border-radius: 22px;
     border: 2px solid #ffd700;
-    background: linear-gradient(180deg, #ffd700, #e6b800);
-    color: #333;
-    font-size: 0.95em;
+    background: linear-gradient(180deg, #ffd700, #d4a800);
+    color: #3a2a00;
+    font-size: 0.85em;
     font-weight: bold;
     cursor: pointer;
     letter-spacing: 2px;
-    box-shadow: 0 4px 0 #b8860b;
+    box-shadow: 0 3px 0 #8b6914;
     transition: all 0.1s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .insert-coin-btn:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #b8860b;
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #8b6914;
   }
 
+  /* 保底进度条 */
+  .pity-bar-container {
+    width: 100%;
+    padding: 0 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pity-label {
+    color: #ccc;
+    font-size: 0.75em;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .pity-bar-outer {
+    flex: 1;
+    height: 12px;
+    background: #1a1a1a;
+    border-radius: 6px;
+    border: 1px solid #444;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .pity-bar-inner {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease, background 0.5s;
+    position: relative;
+  }
+
+  .pity-bar-inner.low    { background: linear-gradient(90deg, #666, #888); }
+  .pity-bar-inner.mid    { background: linear-gradient(90deg, #f0c040, #ffd700); }
+  .pity-bar-inner.high   { background: linear-gradient(90deg, #ff6b35, #ff3333); animation: pityPulse 0.6s ease-in-out infinite; }
+  .pity-bar-inner.full   { background: linear-gradient(90deg, #ffd700, #ffec8b, #ffd700); animation: pityGlow 0.4s ease-in-out infinite; }
+
+  @keyframes pityPulse {
+    0%,100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes pityGlow {
+    0%,100% { box-shadow: inset 0 0 8px rgba(255,215,0,0.4); }
+    50% { box-shadow: inset 0 0 18px rgba(255,215,0,0.9); }
+  }
+
+  .pity-text {
+    color: #ddd;
+    font-size: 0.75em;
+    font-weight: bold;
+    min-width: 44px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .pity-text.triggered {
+    color: #ffd700;
+    animation: pityPulse 0.5s ease-in-out infinite;
+  }
+
+  /* 提示文字 */
+  .hint-text {
+    color: var(--theme-accent);
+    font-size: 0.82em;
+    text-align: center;
+    padding: 0 16px 10px;
+    animation: hintPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%,100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* 战利品展示 */
   .prize-list {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     justify-content: center;
-    min-height: 60px;
+    min-height: 48px;
   }
 
   .prize-item {
-    width: 50px;
-    height: 50px;
-    background: #222;
+    width: 44px; height: 44px;
+    background: #1a1a2e;
     border-radius: 8px;
-    border: 2px solid #444;
+    border: 2px solid #3a3a5e;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.8em;
-    position: relative;
+    font-size: 1.5em;
     animation: prizePop 0.4s ease-out;
   }
 
   @keyframes prizePop {
-    from { transform: scale(0); opacity: 0; }
-    60%  { transform: scale(1.2); }
-    to   { transform: scale(1); opacity: 1; }
+    from { transform: scale(0) rotate(-20deg); opacity:0; }
+    60% { transform: scale(1.2) rotate(5deg); }
+    to { transform: scale(1) rotate(0); opacity:1; }
   }
 
-  .hint-text {
-    color: #ffd700;
-    font-size: 0.9em;
-    text-align: center;
-    animation: pulse 2s ease-in-out infinite;
+  /* 弹窗 */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 99;
+    display: none;
   }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
-  }
+  .overlay.show { display: block; }
 
   .result-popup {
     position: fixed;
     top: 50%; left: 50%;
-    transform: translate(-50%, -50%) scale(0);
+    transform: translate(-50%,-50%) scale(0);
     background: linear-gradient(135deg, #1a1a2e, #302b63);
     border: 3px solid #ffd700;
     border-radius: 16px;
-    padding: 30px 40px;
+    padding: 28px 36px;
     text-align: center;
     z-index: 100;
     box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
   }
 
-  .result-popup.show {
-    transform: translate(-50%, -50%) scale(1);
-  }
+  .result-popup.show { transform: translate(-50%,-50%) scale(1); }
 
   .result-popup .emoji {
-    font-size: 4em;
+    font-size: 3.5em;
     animation: bounce 0.6s ease-in-out infinite alternate;
   }
 
   @keyframes bounce {
     from { transform: translateY(0); }
-    to { transform: translateY(-15px); }
+    to { transform: translateY(-12px); }
   }
 
   .result-popup .msg {
     color: #fff;
-    font-size: 1.4em;
-    margin: 10px 0;
+    font-size: 1.2em;
+    margin: 8px 0;
     font-weight: bold;
   }
 
+  .result-popup .pity-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    color: #3a1a00;
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 10px;
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
   .result-popup .close-btn {
-    margin-top: 12px;
-    padding: 8px 24px;
+    margin-top: 10px;
+    padding: 7px 28px;
     border-radius: 20px;
     border: none;
-    background: #e94560;
+    background: var(--theme-main);
     color: #fff;
-    font-size: 1em;
+    font-size: 0.95em;
     cursor: pointer;
     letter-spacing: 2px;
   }
 
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 99;
-    display: none;
-  }
-
-  .overlay.show { display: block; }
-
+  /* 响应式 */
   @media (max-width: 560px) {
-    .machine { width: 96vw; padding: 10px 10px 0; }
-    .dpad button { width: 36px; height: 36px; }
-    .dpad { grid-template-columns: 36px 36px 36px; grid-template-rows: 36px 36px 36px; }
-    .grab-btn { width: 56px; height: 56px; font-size: 0.85em; }
+    .machine { padding: 8px 8px 0; }
+    .dpad button { width: 34px; height: 34px; }
+    .dpad { grid-template-columns: 34px 34px 34px; grid-template-rows: 34px 34px 34px; gap: 1px; }
+    .grab-btn { width: 54px; height: 54px; font-size: 0.8em; }
+    .theme-btn { width: 36px; height: 36px; font-size: 1.1em; }
+    .pity-bar-container { padding: 0 8px 8px; }
   }
 </style>
 </head>
 <body>
 
 <div class="game-wrapper">
-  <h1>🎮 抓 娃 娃 机 🎮</h1>
+  <!-- 主题选择器 -->
+  <div class="theme-selector" id="themeSelector"></div>
 
-  <div class="machine">
-    <!-- 顶部 -->
+  <div class="machine" id="machine">
     <div class="machine-top">
-      <div class="title">CLAW MACHINE</div>
-      <div class="lights">
+      <div class="title" id="machineTitle">CLAW MACHINE</div>
+      <div class="lights" id="lightsRow">
         <div class="light"></div><div class="light"></div><div class="light"></div>
         <div class="light"></div><div class="light"></div><div class="light"></div>
         <div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div>
       </div>
     </div>
 
-    <!-- 玻璃展示区 -->
     <div class="glass-area">
-      <canvas id="gameCanvas" width="480" height="380"></canvas>
+      <canvas id="gameCanvas"></canvas>
     </div>
 
-    <!-- 出物口 -->
     <div class="prize-chute">
       <span class="label">🎁 出物口</span>
       <div class="prize-slot" id="prizeSlot">📦</div>
     </div>
 
-    <!-- 控制面板 -->
     <div class="control-panel">
       <div class="score-display">
         <div class="score-label">⭐ 战利品</div>
@@ -418,21 +578,29 @@
 
       <div class="joystick-area">
         <div class="dpad">
-          <button class="up"    onclick="moveClaw(0, -1)" title="前">▲</button>
-          <button class="left"  onclick="moveClaw(-1, 0)" title="左">◀</button>
-          <button class="right" onclick="moveClaw(1, 0)"  title="右">▶</button>
-          <button class="down"  onclick="moveClaw(0, 1)"  title="后">▼</button>
+          <button class="up"    onpointerdown="startMove(0,-1)" onpointerup="stopMove()" onpointerleave="stopMove()" title="后(深处)">▲<span style="font-size:0.55em;display:block;line-height:1">深处</span></button>
+          <button class="left"  onpointerdown="startMove(-1,0)" onpointerup="stopMove()" onpointerleave="stopMove()" title="左">◀</button>
+          <button class="right" onpointerdown="startMove(1,0)"  onpointerup="stopMove()" onpointerleave="stopMove()" title="右">▶</button>
+          <button class="down"  onpointerdown="startMove(0,1)"  onpointerup="stopMove()" onpointerleave="stopMove()" title="前(近处)">▼<span style="font-size:0.55em;display:block;line-height:1">近处</span></button>
         </div>
         <button class="grab-btn" id="grabBtn" onclick="grab()" disabled>抓!</button>
       </div>
 
-      <button class="insert-coin-btn" id="coinBtn" onclick="insertCoin()">🪙 投币</button>
+      <button class="insert-coin-btn" onclick="insertCoin()">🪙 投币</button>
+    </div>
+
+    <!-- 保底进度条 -->
+    <div class="pity-bar-container">
+      <span class="pity-label">🔥 保底</span>
+      <div class="pity-bar-outer">
+        <div class="pity-bar-inner low" id="pityBar" style="width:0%"></div>
+      </div>
+      <span class="pity-text" id="pityText">0/5</span>
     </div>
 
     <div class="hint-text" id="hintText">👆 点击"投币"开始游戏！</div>
   </div>
 
-  <!-- 已抓到的娃娃 -->
   <div class="prize-list" id="prizeList"></div>
 </div>
 
@@ -441,107 +609,270 @@
 <div class="result-popup" id="resultPopup">
   <div class="emoji" id="resultEmoji"></div>
   <div class="msg" id="resultMsg"></div>
+  <div class="pity-badge" id="pityBadge" style="display:none"></div>
   <button class="close-btn" onclick="closePopup()">确 定</button>
 </div>
 
 <script>
-// ============ 游戏核心 ============
+// ==================== 主题系统 ====================
+const THEMES = [
+  {
+    id: 'classic', name: '经典嘉年华', emoji: '🎪',
+    cabinet: { main:'#e94560', dark:'#8b1a3a', light:'#ff6b81', accent:'#ffd700', glow:'rgba(233,69,96,0.8)' },
+    bg: { top:'#1a1a2e', bot:'#0d0d2b' },
+    floor: { color:'#2a1a30', grid:'rgba(255,200,200,0.08)' },
+    toys: [
+      { e:'🧸', n:'泰迪熊',   c:'#c8956c', r:'common',    w:8 },
+      { e:'🐰', n:'小兔子',   c:'#ffb3ba', r:'common',    w:7 },
+      { e:'🐱', n:'小猫',     c:'#ffd700', r:'common',    w:7 },
+      { e:'🐶', n:'小狗',     c:'#deb887', r:'common',    w:8 },
+      { e:'🐼', n:'熊猫',     c:'#f5f5f5', r:'rare',      w:5 },
+      { e:'🦊', n:'小狐狸',   c:'#ff8c00', r:'rare',      w:5 },
+      { e:'🐸', n:'小青蛙',   c:'#90ee90', r:'rare',      w:6 },
+      { e:'🐧', n:'小企鹅',   c:'#87ceeb', r:'rare',      w:5 },
+      { e:'🦄', n:'独角兽',   c:'#dda0dd', r:'epic',      w:3 },
+      { e:'🐉', n:'小龙',     c:'#ff6347', r:'epic',      w:3 },
+      { e:'👑', n:'皇冠蛙',   c:'#ffd700', r:'legendary', w:1 },
+      { e:'💎', n:'钻石熊',   c:'#00ffff', r:'legendary', w:1 },
+    ]
+  },
+  {
+    id: 'ocean', name: '海底冒险', emoji: '🌊',
+    cabinet: { main:'#1e90ff', dark:'#0a3d6b', light:'#5cb8ff', accent:'#00ffff', glow:'rgba(30,144,255,0.8)' },
+    bg: { top:'#0a1628', bot:'#040d1a' },
+    floor: { color:'#1a2a3a', grid:'rgba(150,220,255,0.1)' },
+    toys: [
+      { e:'🐠', n:'热带鱼',   c:'#ff6b6b', r:'common',    w:8 },
+      { e:'🐙', n:'小章鱼',   c:'#ff8c94', r:'common',    w:7 },
+      { e:'🦀', n:'小螃蟹',   c:'#ff6347', r:'common',    w:7 },
+      { e:'🐬', n:'海豚',     c:'#87ceeb', r:'common',    w:8 },
+      { e:'🐟', n:'蓝鱼',     c:'#4169e1', r:'rare',      w:5 },
+      { e:'🐡', n:'河豚',     c:'#ffd700', r:'rare',      w:5 },
+      { e:'🦭', n:'海豹',     c:'#c0c0c0', r:'rare',      w:6 },
+      { e:'🐳', n:'鲸鱼',     c:'#4682b4', r:'rare',      w:5 },
+      { e:'🦑', n:'鱿鱼',     c:'#dda0dd', r:'epic',      w:3 },
+      { e:'🐚', n:'海螺',     c:'#ffb6c1', r:'epic',      w:3 },
+      { e:'🧜', n:'美人鱼',   c:'#00ced1', r:'legendary', w:1 },
+      { e:'🦈', n:'鲨鱼王',   c:'#708090', r:'legendary', w:1 },
+    ]
+  },
+  {
+    id: 'space', name: '太空站', emoji: '🚀',
+    cabinet: { main:'#7b2d8e', dark:'#1a0a2e', light:'#b44dd4', accent:'#e0b0ff', glow:'rgba(160,80,220,0.8)' },
+    bg: { top:'#0a0a1e', bot:'#02020a' },
+    floor: { color:'#1a1a30', grid:'rgba(180,150,255,0.08)' },
+    toys: [
+      { e:'🚀', n:'火箭',     c:'#ff4444', r:'common',    w:8 },
+      { e:'🛸', n:'UFO',      c:'#c0c0c0', r:'common',    w:7 },
+      { e:'🌍', n:'地球',     c:'#4169e1', r:'common',    w:7 },
+      { e:'👾', n:'外星人',   c:'#90ee90', r:'common',    w:8 },
+      { e:'🤖', n:'机器人',   c:'#888888', r:'rare',      w:5 },
+      { e:'⭐', n:'星星',     c:'#ffd700', r:'rare',      w:5 },
+      { e:'🌙', n:'月亮',     c:'#f5deb3', r:'rare',      w:6 },
+      { e:'💫', n:'流星',     c:'#ffb347', r:'rare',      w:5 },
+      { e:'🪐', n:'土星',     c:'#daa520', r:'epic',      w:3 },
+      { e:'☄️', n:'彗星',     c:'#ff6347', r:'epic',      w:3 },
+      { e:'🛰', n:'卫星',     c:'#ffd700', r:'legendary', w:1 },
+      { e:'👽', n:'异形王',   c:'#32cd32', r:'legendary', w:1 },
+    ]
+  },
+  {
+    id: 'sakura', name: '樱花祭', emoji: '🌸',
+    cabinet: { main:'#ff85a2', dark:'#b84c6a', light:'#ffb8cc', accent:'#ffe4e1', glow:'rgba(255,133,162,0.8)' },
+    bg: { top:'#2a1a22', bot:'#1a0a12' },
+    floor: { color:'#2a1a20', grid:'rgba(255,200,210,0.1)' },
+    toys: [
+      { e:'🍡', n:'团子',     c:'#ffb6c1', r:'common',    w:8 },
+      { e:'🍙', n:'饭团',     c:'#f5f5dc', r:'common',    w:7 },
+      { e:'🐱', n:'招财猫',   c:'#ffd700', r:'common',    w:7 },
+      { e:'🐰', n:'雪兔',     c:'#ffffff', r:'common',    w:8 },
+      { e:'🌸', n:'樱花',     c:'#ffb7c5', r:'rare',      w:5 },
+      { e:'🎀', n:'蝴蝶结',   c:'#ff6b8a', r:'rare',      w:5 },
+      { e:'🍓', n:'草莓',     c:'#ff3b5c', r:'rare',      w:6 },
+      { e:'🦋', n:'蝴蝶',     c:'#dda0dd', r:'rare',      w:5 },
+      { e:'🐣', n:'小鸡',     c:'#ffe4b5', r:'epic',      w:3 },
+      { e:'💮', n:'花勋章',   c:'#ffb6c1', r:'epic',      w:3 },
+      { e:'🍀', n:'四叶草',   c:'#32cd32', r:'legendary', w:1 },
+      { e:'🦢', n:'天鹅',     c:'#f0f8ff', r:'legendary', w:1 },
+    ]
+  },
+  {
+    id: 'halloween', name: '万圣节', emoji: '🎃',
+    cabinet: { main:'#ff6b1a', dark:'#4a1500', light:'#ff9550', accent:'#ffd700', glow:'rgba(255,107,26,0.8)' },
+    bg: { top:'#1a1008', bot:'#0a0500' },
+    floor: { color:'#1a1008', grid:'rgba(255,150,50,0.08)' },
+    toys: [
+      { e:'🎃', n:'南瓜',     c:'#ff8c00', r:'common',    w:8 },
+      { e:'👻', n:'小幽灵',   c:'#f5f5f5', r:'common',    w:7 },
+      { e:'🦇', n:'蝙蝠',     c:'#483d8b', r:'common',    w:7 },
+      { e:'🧛', n:'小吸血鬼', c:'#4a0080', r:'common',    w:8 },
+      { e:'🧙', n:'小女巫',   c:'#9370db', r:'rare',      w:5 },
+      { e:'🕷', n:'蜘蛛',     c:'#2f2f2f', r:'rare',      w:5 },
+      { e:'💀', n:'骷髅',     c:'#f5f5dc', r:'rare',      w:6 },
+      { e:'🕸', n:'蜘蛛网',   c:'#c0c0c0', r:'rare',      w:5 },
+      { e:'🦉', n:'猫头鹰',   c:'#8b4513', r:'epic',      w:3 },
+      { e:'🧟', n:'小僵尸',   c:'#556b2f', r:'epic',      w:3 },
+      { e:'🔮', n:'水晶球',   c:'#dda0dd', r:'legendary', w:1 },
+      { e:'🐺', n:'狼人',     c:'#696969', r:'legendary', w:1 },
+    ]
+  },
+];
+
+// ==================== 3D 常量 ====================
+const W = 520, H = 420;
+const FLOOR_FRONT = 380;
+const MAX_DEPTH = 280;
+const HOVER_HEIGHT = 200;
+const FLOOR_WX_MIN = 40, FLOOR_WX_MAX = W - 40;
+const CLAW_SPEED = 18;
+const GRAB_SPEED = 2.8;
+
+const PITY_THRESHOLDS = { common:5, rare:8, epic:12, legendary:20 };
+const RARITY_CHANCES = { common:0.70, rare:0.45, epic:0.25, legendary:0.08 };
+const RARITY_ORDER = { common:0, rare:1, epic:2, legendary:3 };
+
+// ==================== 投影函数 ====================
+function depthScale(wy) { return 1.0 - (wy / MAX_DEPTH) * 0.4; }
+
+function project(wx, wy, wz) {
+  const ds = depthScale(wy);
+  return {
+    x: W/2 + (wx - W/2) * ds,
+    y: FLOOR_FRONT - wy * 0.5 - wz,
+    scale: ds
+  };
+}
+
+// ==================== 游戏状态 ====================
 const canvas = document.getElementById('gameCanvas');
+canvas.width = W; canvas.height = H;
 const ctx = canvas.getContext('2d');
 
-const W = canvas.width;
-const H = canvas.height;
+let currentThemeIdx = 0;
+let theme = THEMES[0];
 
-// 游戏状态
-let clawX = W / 2;
-let clawY = 50;
-let clawTargetX = W / 2;
-let clawTargetY = 50;
+let clawWX = W/2, clawWY = 60, clawWZ = HOVER_HEIGHT;
+let targetWX = W/2, targetWY = 60;
 let clawOpen = true;
 let clawAnimating = false;
-let clawGrabbing = false;
-let grabPhase = 'idle'; // idle | descending | closing | rising | done
+let grabPhase = 'idle';
 let grabProgress = 0;
 let grabbedToy = null;
 
 let coins = 3;
 let score = 0;
+let consecutiveMisses = 0;
 let prizes = [];
-
-const CLAW_SPEED = 20;
-const GRAB_SPEED = 2.5;
-const CLAW_MIN_X = 40;
-const CLAW_MAX_X = W - 40;
-const CLAW_MIN_Y = 30;
-const CLAW_MAX_Y = H - 80;
-
-// 玩具数据
-const TOY_TYPES = [
-  { emoji: '🧸', name: '泰迪熊',   color: '#c8956c', rarity: 'common', weight: 8 },
-  { emoji: '🐰', name: '小兔子',   color: '#ffb3ba', rarity: 'common', weight: 7 },
-  { emoji: '🐱', name: '小猫',     color: '#ffd700', rarity: 'common', weight: 7 },
-  { emoji: '🐶', name: '小狗',     color: '#deb887', rarity: 'common', weight: 8 },
-  { emoji: '🐼', name: '熊猫',     color: '#f5f5f5', rarity: 'rare',   weight: 5 },
-  { emoji: '🦊', name: '小狐狸',   color: '#ff8c00', rarity: 'rare',   weight: 5 },
-  { emoji: '🐸', name: '小青蛙',   color: '#90ee90', rarity: 'rare',   weight: 6 },
-  { emoji: '🐧', name: '小企鹅',   color: '#87ceeb', rarity: 'rare',   weight: 5 },
-  { emoji: '🦄', name: '独角兽',   color: '#dda0dd', rarity: 'epic',   weight: 3 },
-  { emoji: '🐉', name: '小龙',     color: '#ff6347', rarity: 'epic',   weight: 3 },
-  { emoji: '👑', name: '皇冠蛙',   color: '#ffd700', rarity: 'legendary', weight: 1 },
-  { emoji: '💎', name: '钻石熊',   color: '#00ffff', rarity: 'legendary', weight: 1 },
-];
-
 let toys = [];
 
+// ==================== 主题切换 ====================
+function buildThemeSelector() {
+  const sel = document.getElementById('themeSelector');
+  sel.innerHTML = '';
+  THEMES.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'theme-btn' + (i === currentThemeIdx ? ' active' : '');
+    btn.innerHTML = `${t.emoji}<span class="tooltip">${t.name}</span>`;
+    btn.onclick = () => switchTheme(i);
+    sel.appendChild(btn);
+  });
+}
+
+function switchTheme(idx) {
+  if (clawAnimating) return;
+  currentThemeIdx = idx;
+  theme = THEMES[idx];
+
+  // Update CSS variables
+  const root = document.documentElement;
+  root.style.setProperty('--theme-main', theme.cabinet.main);
+  root.style.setProperty('--theme-dark', theme.cabinet.dark);
+  root.style.setProperty('--theme-light', theme.cabinet.light);
+  root.style.setProperty('--theme-accent', theme.cabinet.accent);
+  root.style.setProperty('--theme-glow', theme.cabinet.glow);
+  root.style.setProperty('--theme-bg', theme.bg.top);
+  root.style.setProperty('--theme-bg2', theme.bg.bot);
+
+  document.getElementById('machineTitle').textContent = theme.name.toUpperCase();
+  document.querySelectorAll('.theme-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+
+  // Reset state
+  consecutiveMisses = 0;
+  toys = [];
+  prizes = [];
+  score = 0;
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('prizeList').innerHTML = '';
+  spawnToys(16);
+  resetClawPosition();
+  updatePityBar();
+}
+
+// ==================== 玩具生成 ====================
 function randomToyType() {
-  const totalWeight = TOY_TYPES.reduce((s, t) => s + t.weight, 0);
-  let r = Math.random() * totalWeight;
-  for (const t of TOY_TYPES) {
-    r -= t.weight;
+  const totalW = theme.toys.reduce((s,t) => s + t.w, 0);
+  let r = Math.random() * totalW;
+  for (const t of theme.toys) {
+    r -= t.w;
     if (r <= 0) return t;
   }
-  return TOY_TYPES[0];
+  return theme.toys[0];
 }
 
 function spawnToys(count) {
-  toys = [];
+  const existing = toys.length;
+  const newToys = [];
   const cols = 5;
-  const rows = Math.ceil(count / cols);
-  const cellW = (CLAW_MAX_X - CLAW_MIN_X) / cols;
-  const cellH = 40;
-
-  const shuffled = [...Array(count)].map(() => randomToyType());
-  // sort by rarity for visuals
-  shuffled.sort((a, b) => {
-    const order = { common: 0, rare: 1, epic: 2, legendary: 3 };
-    return order[a.rarity] - order[b.rarity];
-  });
 
   for (let i = 0; i < count; i++) {
+    const tt = randomToyType();
     const col = i % cols;
     const row = Math.floor(i / cols);
-    toys.push({
-      type: shuffled[i],
-      x: CLAW_MIN_X + cellW * col + cellW / 2 + (Math.random() - 0.5) * 30,
-      y: CLAW_MAX_Y - 30 - row * cellH + (Math.random() - 0.5) * 10,
-      w: 36,
-      h: 36,
+    const cellW = (FLOOR_WX_MAX - FLOOR_WX_MIN) / cols;
+    newToys.push({
+      type: tt,
+      wx: FLOOR_WX_MIN + cellW * col + cellW/2 + (Math.random()-0.5) * 32,
+      wy: 15 + row * 55 + (Math.random()-0.5) * 18,
+      r: 16,
     });
   }
+  toys = [...toys, ...newToys];
 }
 
+function resetClawPosition() {
+  clawWX = W/2; clawWY = 60; clawWZ = HOVER_HEIGHT;
+  targetWX = W/2; targetWY = 60;
+}
+
+// ==================== 操作 ====================
 function insertCoin() {
   if (clawAnimating) return;
   coins++;
   document.getElementById('coinsDisplay').textContent = coins;
   document.getElementById('grabBtn').disabled = false;
-  document.getElementById('hintText').textContent = '🎮 使用方向键或按钮移动爪子，然后按"抓!"';
+  document.getElementById('hintText').textContent = '🎮 方向键移动爪子 (▲▼ 前后深度 | ◀▶ 左右), 按"抓!"';
 }
 
-function moveClaw(dx, dy) {
+let moveInterval = null;
+let moveDX = 0, moveDY = 0;
+
+function startMove(dx, dy) {
   if (clawAnimating || coins <= 0) return;
-  clawTargetX = Math.max(CLAW_MIN_X, Math.min(CLAW_MAX_X, clawTargetX + dx * CLAW_SPEED));
-  clawTargetY = Math.max(CLAW_MIN_Y, Math.min(CLAW_MAX_Y, clawTargetY + dy * CLAW_SPEED));
+  moveDX = dx; moveDY = dy;
+  doMove();
+  if (moveInterval) clearInterval(moveInterval);
+  moveInterval = setInterval(doMove, 50);
+}
+
+function stopMove() {
+  if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
+  moveDX = 0; moveDY = 0;
+}
+
+function doMove() {
+  if (clawAnimating || coins <= 0) return;
+  targetWX = Math.max(FLOOR_WX_MIN, Math.min(FLOOR_WX_MAX, targetWX + moveDX * CLAW_SPEED));
+  targetWY = Math.max(0, Math.min(MAX_DEPTH, targetWY + moveDY * CLAW_SPEED));
 }
 
 function grab() {
@@ -549,109 +880,101 @@ function grab() {
   coins--;
   document.getElementById('coinsDisplay').textContent = coins;
   document.getElementById('grabBtn').disabled = true;
-  document.getElementById('hintText').textContent = '⏳ 爪子正在抓取中...';
+  document.getElementById('hintText').textContent = '⏳ 爪子正在下降...';
 
   clawAnimating = true;
   grabPhase = 'descending';
   grabProgress = 0;
   grabbedToy = null;
 
-  // find nearest toy to claw position
-  let bestToy = null;
-  let bestDist = Infinity;
+  // Snap claw to target
+  clawWX = targetWX; clawWY = targetWY;
+  const dropWZ = 8; // near floor
+
+  // Find nearest toy
+  let bestToy = null, bestDist = Infinity;
   for (const toy of toys) {
-    const dist = Math.hypot(clawX - toy.x, clawTargetY - toy.y);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestToy = toy;
-    }
+    const d = Math.hypot(clawWX - toy.wx, clawWY - toy.wy);
+    if (d < bestDist) { bestDist = d; bestToy = toy; }
   }
 
-  // claw drops to near-bottom
-  const dropY = CLAW_MAX_Y - 20;
+  const clampDist = 50;
+  const nearestRarity = bestToy?.type?.r || 'common';
 
   function animateGrab() {
     grabProgress += GRAB_SPEED;
 
     if (grabPhase === 'descending') {
-      clawY = clawTargetY + (dropY - clawTargetY) * Math.min(grabProgress / 40, 1);
-      clawX = clawTargetX;
+      clawWZ = HOVER_HEIGHT + (dropWZ - HOVER_HEIGHT) * Math.min(grabProgress / 45, 1);
       clawOpen = true;
-
-      if (grabProgress >= 40) {
+      if (grabProgress >= 45) {
         grabPhase = 'closing';
         grabProgress = 0;
-        // determine success
-        const dist = Math.hypot(clawX - (bestToy?.x ?? 999), clawY - (bestToy?.y ?? 999));
-        const clampDist = 35;
-        if (bestToy && dist < clampDist) {
-          const rarityChance = {
-            common: 0.85,
-            rare: 0.60,
-            epic: 0.35,
-            legendary: 0.12,
-          };
-          const chance = rarityChance[bestToy.type.rarity] || 0.5;
-          if (Math.random() < chance) {
+        // Determine success
+        const d = Math.hypot(clawWX - (bestToy?.wx??999), clawWY - (bestToy?.wy??999));
+        if (bestToy && d < clampDist) {
+          const pityThreshold = PITY_THRESHOLDS[bestToy.type.r] || 5;
+          let success = false;
+          let isPity = false;
+          if (consecutiveMisses >= pityThreshold) {
+            success = true;
+            isPity = true;
+          } else {
+            const chance = RARITY_CHANCES[bestToy.type.r] || 0.5;
+            success = Math.random() < chance;
+          }
+          if (success) {
             grabbedToy = bestToy;
+            grabbedToy._isPity = isPity;
           }
         }
       }
     } else if (grabPhase === 'closing') {
       clawOpen = false;
-      if (grabProgress >= 15) {
+      if (grabProgress >= 12) {
         grabPhase = 'rising';
         grabProgress = 0;
       }
     } else if (grabPhase === 'rising') {
-      clawY = dropY + (clawTargetY - dropY) * Math.min(grabProgress / 40, 1);
-      // slight wobble
-      clawX = clawTargetX + Math.sin(grabProgress * 0.3) * 3;
-
+      clawWZ = dropWZ + (HOVER_HEIGHT - dropWZ) * Math.min(grabProgress / 45, 1);
+      clawWX += Math.sin(grabProgress * 0.3) * 1.5;
       if (grabbedToy) {
-        grabbedToy.x = clawX;
-        grabbedToy.y = clawY + 25;
+        grabbedToy.wx = clawWX; grabbedToy.wy = clawWY;
       }
-
-      if (grabProgress >= 40) {
+      if (grabProgress >= 45) {
         grabPhase = 'done';
-        grabProgress = 0;
         clawOpen = true;
-        clawY = clawTargetY;
-        clawX = clawTargetX;
+        clawWZ = HOVER_HEIGHT;
 
         if (grabbedToy) {
-          // success!
           toys = toys.filter(t => t !== grabbedToy);
           score++;
+          consecutiveMisses = 0;
           prizes.push(grabbedToy);
           document.getElementById('scoreDisplay').textContent = score;
           showResult(true, grabbedToy);
           addPrizeToDisplay(grabbedToy);
         } else {
+          consecutiveMisses++;
           showResult(false, null);
         }
 
         clawAnimating = false;
+        updatePityBar();
         document.getElementById('hintText').textContent =
           coins > 0 ? '🎮 继续移动爪子抓取吧！' : '👆 点击"投币"再来一次！';
-        if (coins > 0) {
-          document.getElementById('grabBtn').disabled = false;
-        }
+        if (coins > 0) document.getElementById('grabBtn').disabled = false;
 
-        // respawn if few toys left
-        if (toys.length < 5) {
-          const fill = spawnToys(12);
-          // Keep existing, add new ones at back positions
-          toys = [...toys, ...fill(toys.length)];
-          // Actually just add more
+        // Respawn
+        if (toys.length < 6) {
           const more = [];
-          for (let i = 0; i < 12; i++) {
+          for (let i = 0; i < 14; i++) {
+            const tt = randomToyType();
             more.push({
-              type: randomToyType(),
-              x: CLAW_MIN_X + Math.random() * (CLAW_MAX_X - CLAW_MIN_X),
-              y: CLAW_MAX_Y - 30 - Math.random() * 80,
-              w: 36, h: 36,
+              type: tt,
+              wx: FLOOR_WX_MIN + Math.random() * (FLOOR_WX_MAX - FLOOR_WX_MIN),
+              wy: 10 + Math.random() * (MAX_DEPTH - 20),
+              r: 16 + Math.random() * 2,
             });
           }
           toys = [...toys, ...more];
@@ -659,30 +982,67 @@ function grab() {
         return;
       }
     }
-
     requestAnimationFrame(animateGrab);
   }
-
   animateGrab();
 }
 
+// ==================== 保底UI ====================
+function updatePityBar() {
+  const bar = document.getElementById('pityBar');
+  const text = document.getElementById('pityText');
+
+  // Find nearest toy for display
+  let bestRarity = 'common';
+  if (toys.length > 0) {
+    let best = null, bestD = Infinity;
+    for (const t of toys) {
+      const d = Math.hypot(targetWX - t.wx, targetWY - t.wy);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    if (best) bestRarity = best.type.r;
+  }
+
+  const threshold = PITY_THRESHOLDS[bestRarity] || 5;
+  const pct = Math.min(100, (consecutiveMisses / threshold) * 100);
+
+  bar.style.width = pct + '%';
+  bar.classList.remove('low','mid','high','full');
+  if (consecutiveMisses >= threshold) bar.classList.add('full');
+  else if (pct >= 80) bar.classList.add('high');
+  else if (pct >= 50) bar.classList.add('mid');
+  else bar.classList.add('low');
+
+  text.textContent = `${consecutiveMisses}/${threshold}`;
+  text.classList.toggle('triggered', consecutiveMisses >= threshold);
+}
+
+// ==================== 弹窗 ====================
 function showResult(success, toy) {
   const overlay = document.getElementById('overlay');
   const popup = document.getElementById('resultPopup');
-  const emoji = document.getElementById('resultEmoji');
-  const msg = document.getElementById('resultMsg');
+  const emojiEl = document.getElementById('resultEmoji');
+  const msgEl = document.getElementById('resultMsg');
+  const badge = document.getElementById('pityBadge');
 
   overlay.classList.add('show');
   popup.classList.add('show');
 
   if (success && toy) {
-    emoji.textContent = toy.type.emoji;
-    msg.innerHTML = `🎉 太棒了！<br>你抓到了 <b>${toy.type.name}</b>！`;
-    msg.style.color = toy.type.color;
+    emojiEl.textContent = toy.type.e;
+    msgEl.innerHTML = `🎉 太棒了！<br>你抓到了 <b>${toy.type.n}</b>！`;
+    msgEl.style.color = toy.type.c;
+    if (toy._isPity) {
+      badge.style.display = 'inline-block';
+      badge.textContent = '✨ 保底触发！';
+    } else {
+      badge.style.display = 'none';
+    }
   } else {
-    emoji.textContent = '😢';
-    msg.innerHTML = '爪子滑了一下...<br>没有抓到娃娃！';
-    msg.style.color = '#fff';
+    emojiEl.textContent = '😢';
+    msgEl.innerHTML = '爪子滑了一下...<br>没有抓到娃娃！';
+    msgEl.style.color = '#fff';
+    badge.style.display = 'none';
   }
 }
 
@@ -695,350 +1055,504 @@ function addPrizeToDisplay(toy) {
   const list = document.getElementById('prizeList');
   const div = document.createElement('div');
   div.className = 'prize-item';
-  div.textContent = toy.type.emoji;
-  div.title = toy.type.name;
+  div.textContent = toy.type.e;
+  div.title = toy.type.n;
   list.appendChild(div);
 }
 
-// ============ 渲染 ============
-function drawBackground() {
-  // 底部平台（娃娃放置区域）
-  ctx.fillStyle = '#2a1a3a';
-  ctx.fillRect(0, H - 60, W, 60);
+// ==================== 3D 渲染 ====================
+function drawFloor() {
+  // 地板梯形填充
+  const backDS = depthScale(MAX_DEPTH);
+  const backLX = W/2 + (FLOOR_WX_MIN - W/2) * backDS;
+  const backRX = W/2 + (FLOOR_WX_MAX - W/2) * backDS;
+  const backY = FLOOR_FRONT - MAX_DEPTH * 0.5;
 
-  // 平台纹理
-  ctx.fillStyle = '#3d2a4a';
-  for (let i = 0; i < W; i += 20) {
-    ctx.fillRect(i, H - 60, 10, 2);
-    ctx.fillRect(i + 10, H - 55, 10, 2);
-    ctx.fillRect(i, H - 50, 10, 2);
-  }
-
-  // 背景网格
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-  ctx.lineWidth = 1;
-  for (let y = 0; y < H; y += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
-  for (let x = 0; x < W; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-    ctx.stroke();
-  }
-
-  // 散落的小光点
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
-  const sparkleSeed = 42;
-  for (let i = 0; i < 15; i++) {
-    const sx = ((i * 137 + sparkleSeed) % W);
-    const sy = ((i * 251 + sparkleSeed) % (H - 80)) + 20;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function drawToy(toy) {
-  const { x, y, type } = toy;
-  const s = 18;
-
-  ctx.save();
-  ctx.translate(x, y);
-
-  // 阴影
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  const floorGrad = ctx.createLinearGradient(0, backY, 0, FLOOR_FRONT);
+  floorGrad.addColorStop(0, theme.floor.color);
+  floorGrad.addColorStop(1, 'rgba(0,0,0,0.3)');
+  ctx.fillStyle = floorGrad;
   ctx.beginPath();
-  ctx.ellipse(0, s + 2, s * 0.8, 4, 0, 0, Math.PI * 2);
+  ctx.moveTo(FLOOR_WX_MIN, FLOOR_FRONT);
+  ctx.lineTo(FLOOR_WX_MAX, FLOOR_FRONT);
+  ctx.lineTo(backRX, backY);
+  ctx.lineTo(backLX, backY);
+  ctx.closePath();
   ctx.fill();
 
-  // 身体 - 圆形
-  const bodyGrad = ctx.createRadialGradient(-3, -5, 2, 0, 0, s);
-  bodyGrad.addColorStop(0, type.color);
-  bodyGrad.addColorStop(1, 'rgba(0,0,0,0.3)');
+  // 地板网格线
+  ctx.strokeStyle = theme.floor.grid;
+  ctx.lineWidth = 0.8;
+
+  // 深度线 (等WY)
+  for (let wy = 40; wy <= MAX_DEPTH; wy += 40) {
+    const ds = depthScale(wy);
+    const lx = W/2 + (FLOOR_WX_MIN - W/2) * ds;
+    const rx = W/2 + (FLOOR_WX_MAX - W/2) * ds;
+    const sy = FLOOR_FRONT - wy * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(lx, sy); ctx.lineTo(rx, sy);
+    ctx.stroke();
+  }
+
+  // X方向透视汇聚线 (等WX)
+  for (let wx = FLOOR_WX_MIN + 40; wx < FLOOR_WX_MAX; wx += 40) {
+    ctx.beginPath();
+    const frontX = wx;
+    const backX = W/2 + (wx - W/2) * backDS;
+    ctx.moveTo(frontX, FLOOR_FRONT);
+    ctx.lineTo(backX, backY);
+    ctx.stroke();
+  }
+
+  // === 坐标轴 ===
+  // X轴 (红色) - 沿地板前沿
+  ctx.strokeStyle = '#ff4444';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(FLOOR_WX_MIN - 8, FLOOR_FRONT + 2);
+  ctx.lineTo(FLOOR_WX_MAX + 8, FLOOR_FRONT + 2);
+  ctx.stroke();
+  // X箭头
+  ctx.fillStyle = '#ff4444';
+  ctx.beginPath();
+  ctx.moveTo(FLOOR_WX_MAX + 8, FLOOR_FRONT + 2);
+  ctx.lineTo(FLOOR_WX_MAX - 2, FLOOR_FRONT - 4);
+  ctx.lineTo(FLOOR_WX_MAX - 2, FLOOR_FRONT + 8);
+  ctx.closePath(); ctx.fill();
+  // X标签
+  ctx.fillStyle = '#ff6666';
+  ctx.font = 'bold 11px "Microsoft YaHei"';
+  ctx.fillText('X 左右 →', FLOOR_WX_MAX - 60, FLOOR_FRONT - 8);
+
+  // Y轴 (蓝色) - 从地板前中部斜向后
+  const yStartX = W/2 + (FLOOR_WX_MIN + 20 - W/2) * depthScale(0);
+  const yEndX = W/2 + (FLOOR_WX_MIN + 20 - W/2) * depthScale(MAX_DEPTH);
+  const yEndY = FLOOR_FRONT - MAX_DEPTH * 0.5;
+  ctx.strokeStyle = '#4488ff';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 3]);
+  ctx.beginPath();
+  ctx.moveTo(yStartX, FLOOR_FRONT + 2);
+  ctx.lineTo(yEndX - 20, yEndY + 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Y标签
+  ctx.fillStyle = '#88aaff';
+  ctx.save();
+  ctx.translate(yEndX - 90, yEndY + 35);
+  ctx.rotate(-0.4);
+  ctx.fillText('Y 深度 ↗', 0, 0);
+  ctx.restore();
+
+  // 地板前边缘高亮
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(FLOOR_WX_MIN, FLOOR_FRONT);
+  ctx.lineTo(FLOOR_WX_MAX, FLOOR_FRONT);
+  ctx.stroke();
+}
+
+function drawZAxis() {
+  // Z轴指示器 (绿色) - Canvas右侧
+  const ax = W - 28;
+  const topY = FLOOR_FRONT - HOVER_HEIGHT;
+  const botY = FLOOR_FRONT;
+
+  // 背景
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(ax - 6, topY - 10, 24, botY - topY + 20);
+
+  // 轴线
+  ctx.strokeStyle = '#44cc44';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ax, topY); ctx.lineTo(ax, botY);
+  ctx.stroke();
+
+  // 刻度
+  for (let z = 0; z <= HOVER_HEIGHT; z += 50) {
+    const sy = botY - z;
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ax - 5, sy); ctx.lineTo(ax + 5, sy);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '8px "Microsoft YaHei"';
+    ctx.fillText(z, ax + 8, sy + 3);
+  }
+
+  // 爪子当前高度指示
+  const cz = botY - clawWZ;
+  ctx.fillStyle = '#44ff44';
+  ctx.beginPath();
+  ctx.arc(ax, cz, 6, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(ax, cz, 6, 0, Math.PI*2);
+  ctx.stroke();
+
+  // Z标签
+  ctx.fillStyle = '#66ff66';
+  ctx.font = 'bold 10px "Microsoft YaHei"';
+  ctx.fillText('Z 高度 ↑', ax - 22, topY - 14);
+}
+
+function drawToy3D(toy) {
+  const p = project(toy.wx, toy.wy, 0);
+  const s = toy.r * p.scale;
+  if (s < 2) return;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  // 地板阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, s + 1, s*0.75, 3, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // 身体
+  const bodyGrad = ctx.createRadialGradient(-2,-3, 1, 0,0, s);
+  bodyGrad.addColorStop(0, toy.type.c);
+  bodyGrad.addColorStop(0.7, toy.type.c);
+  bodyGrad.addColorStop(1, 'rgba(0,0,0,0.4)');
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.arc(0, 0, s, 0, Math.PI * 2);
+  ctx.arc(0, 0, s, 0, Math.PI*2);
   ctx.fill();
 
   // 高光
-  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
   ctx.beginPath();
-  ctx.arc(-4, -5, s * 0.35, 0, Math.PI * 2);
+  ctx.arc(-s*0.2, -s*0.3, s*0.35, 0, Math.PI*2);
   ctx.fill();
-
-  // 耳朵 (if rabbit, bear, cat, dog, fox)
-  const ears = ['🐰', '🧸', '🐱', '🐶', '🦊', '🐼'];
-  if (ears.includes(type.emoji)) {
-    ctx.fillStyle = type.color;
-    ctx.beginPath();
-    ctx.arc(-8, -s + 4, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(8, -s + 4, 7, 0, Math.PI * 2);
-    ctx.fill();
-    // inner ears
-    ctx.fillStyle = '#ffcccc';
-    ctx.beginPath();
-    ctx.arc(-8, -s + 4, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(8, -s + 4, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
 
   // 眼睛
+  const eyeR = s * 0.28;
+  const eyeY = -s * 0.15;
+  const eyeOff = s * 0.28;
   ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(-5, -3, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(5, -3, 5, 0, Math.PI * 2);
-  ctx.fill();
-
+  ctx.beginPath(); ctx.arc(-eyeOff, eyeY, eyeR, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(eyeOff, eyeY, eyeR, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = '#111';
-  ctx.beginPath();
-  ctx.arc(-4, -3, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(6, -3, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 眼睛高光
+  ctx.beginPath(); ctx.arc(-eyeOff+1, eyeY, eyeR*0.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(eyeOff-1, eyeY, eyeR*0.5, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(-3, -3.5, 1, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(7, -3.5, 1, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(-eyeOff+2, eyeY-1, eyeR*0.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(eyeOff, eyeY-1, eyeR*0.2, 0, Math.PI*2); ctx.fill();
+
+  // 腮红
+  ctx.fillStyle = 'rgba(255,140,140,0.5)';
+  ctx.beginPath(); ctx.arc(-s*0.5, s*0.1, s*0.18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(s*0.5, s*0.1, s*0.18, 0, Math.PI*2); ctx.fill();
 
   // 小嘴
   ctx.strokeStyle = '#c0392b';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = Math.max(0.8, s*0.06);
   ctx.beginPath();
-  ctx.arc(0, 3, 3, 0, Math.PI);
+  ctx.arc(0, s*0.15, s*0.18, 0, Math.PI);
   ctx.stroke();
-
-  // 腮红
-  ctx.fillStyle = 'rgba(255,150,150,0.5)';
-  ctx.beginPath();
-  ctx.arc(-9, 2, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(9, 2, 3, 0, Math.PI * 2);
-  ctx.fill();
 
   ctx.restore();
 
   // 稀有度光环
-  if (type.rarity === 'legendary') {
+  if (toy.type.r === 'legendary') {
     ctx.save();
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 2;
-    ctx.shadowColor = '#ffd700';
-    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 12;
+    const time = Date.now() / 1000;
+    ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * 3);
     ctx.beginPath();
-    ctx.arc(x, y, s + 6, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, s + 5, 0, Math.PI*2);
     ctx.stroke();
-    ctx.shadowBlur = 0;
     ctx.restore();
-  } else if (type.rarity === 'epic') {
+  } else if (toy.type.r === 'epic') {
     ctx.save();
     ctx.strokeStyle = '#dda0dd';
     ctx.lineWidth = 1.5;
-    ctx.shadowColor = '#dda0dd';
-    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#dda0dd'; ctx.shadowBlur = 7;
+    const time = Date.now() / 1000;
+    ctx.globalAlpha = 0.4 + 0.4 * Math.sin(time * 2.5);
     ctx.beginPath();
-    ctx.arc(x, y, s + 4, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, s + 4, 0, Math.PI*2);
     ctx.stroke();
-    ctx.shadowBlur = 0;
     ctx.restore();
   }
 }
 
-function drawClaw() {
-  const cx = clawX;
-  const cy = clawY;
+function drawClaw3D() {
+  const p = project(clawWX, clawWY, clawWZ);
+  const ds = depthScale(clawWY);
 
   ctx.save();
 
-  // 轨道
-  ctx.strokeStyle = '#555';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([4, 4]);
+  // 地板上的爪子阴影
+  const shadowP = project(clawWX, clawWY, 0);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.beginPath();
-  ctx.moveTo(CLAW_MIN_X - 10, 15);
-  ctx.lineTo(CLAW_MAX_X + 10, 15);
+  ctx.ellipse(shadowP.x, shadowP.y + 2, 16*ds, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // X轨道 (顶部)
+  const railY = 12;
+  ctx.strokeStyle = '#666';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([3,5]);
+  ctx.beginPath();
+  ctx.moveTo(FLOOR_WX_MIN - 12, railY);
+  ctx.lineTo(FLOOR_WX_MAX + 12, railY);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 滑块
+  // Y深度指示滑块 (轨道上的标记)
+  const yRailX = FLOOR_WX_MIN - 16;
+  const yRailBot = FLOOR_FRONT - MAX_DEPTH * 0.5;
+  ctx.strokeStyle = 'rgba(100,150,255,0.4)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2,4]);
+  ctx.beginPath();
+  ctx.moveTo(yRailX, railY + 6);
+  ctx.lineTo(yRailX, FLOOR_FRONT);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Y滑块位置 (沿左侧轨道的)
+  const ySliderY = railY + 6 + (FLOOR_FRONT - railY - 6) * (clawWY / MAX_DEPTH);
+  ctx.fillStyle = '#4488ff';
+  ctx.fillRect(yRailX - 4, ySliderY - 3, 10, 6);
+
+  // X滑块
   ctx.fillStyle = '#777';
-  ctx.fillRect(cx - 15, 9, 30, 12);
-  ctx.fillStyle = '#999';
-  ctx.fillRect(cx - 13, 10, 26, 10);
+  ctx.fillRect(p.x - 16, railY - 2, 32, 10);
+  const sliderGrad = ctx.createLinearGradient(0, railY-2, 0, railY+8);
+  sliderGrad.addColorStop(0, '#999'); sliderGrad.addColorStop(1, '#555');
+  ctx.fillStyle = sliderGrad;
+  ctx.fillRect(p.x - 14, railY - 1, 28, 8);
 
   // 电缆
   ctx.strokeStyle = '#888';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(cx, 21);
-  ctx.lineTo(cx, cy);
+  ctx.moveTo(p.x, railY + 8);
+  ctx.lineTo(p.x, p.y + 8);
   ctx.stroke();
 
   // 爪子中心柱
+  const cds = Math.max(0.5, ds);
   ctx.fillStyle = '#999';
-  ctx.fillRect(cx - 3, cy, 6, 15);
-  ctx.fillStyle = '#bbb';
-  ctx.fillRect(cx - 2, cy, 4, 15);
+  ctx.fillRect(p.x - 2.5*cds, p.y + 8, 5*cds, 12*cds);
 
-  // 爪子手臂（3条）
-  const armLen = clawOpen ? 25 : 18;
-  const armSpread = clawOpen ? 16 : 8;
-  const armBase = cy + 14;
+  // 3条手臂
+  const armLen = clawOpen ? 22 : 14;
+  const armSpread = clawOpen ? 14 : 7;
+  const armBaseY = p.y + 19;
 
   const arms = [
-    { angle: -Math.PI / 2, dx: 0 },
-    { angle: -Math.PI / 2 - 0.5, dx: -armSpread },
-    { angle: -Math.PI / 2 + 0.5, dx: armSpread },
+    { angle: -Math.PI/2, dx: 0 },
+    { angle: -Math.PI/2 - 0.45, dx: -armSpread * ds },
+    { angle: -Math.PI/2 + 0.45, dx: armSpread * ds },
   ];
 
-  for (let i = 0; i < arms.length; i++) {
-    const arm = arms[i];
-    const ax = cx + arm.dx;
-    const ay = armBase;
+  for (const arm of arms) {
+    const ax = p.x + arm.dx;
+    const ay = armBaseY;
+    const tipX = ax + Math.cos(arm.angle) * armLen * ds;
+    const tipY = ay + Math.sin(arm.angle) * armLen;
 
-    ctx.strokeStyle = '#aaa';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#bbb';
+    ctx.lineWidth = Math.max(1.5, 2.5*ds);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(ax, ay + 2);
-    ctx.lineTo(ax + Math.cos(arm.angle - 0.1) * armLen * 0.4, ay + 2 + Math.sin(arm.angle - 0.1) * armLen * 0.4);
-    ctx.stroke();
-
-    // 爪子尖端
-    const tipX = ax + Math.cos(arm.angle) * armLen;
-    const tipY = ay + Math.sin(arm.angle) * armLen;
-    ctx.strokeStyle = '#ccc';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(ax, ay + 2);
+    ctx.moveTo(ax, ay);
     ctx.lineTo(tipX, tipY);
     ctx.stroke();
 
-    // 尖端小球
+    // 尖端
     ctx.fillStyle = '#ddd';
     ctx.beginPath();
-    ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
+    ctx.arc(tipX, tipY, 3.5*ds, 0, Math.PI*2);
     ctx.fill();
   }
 
-  // 中心连接点
+  // 中心点
   ctx.fillStyle = '#bbb';
   ctx.beginPath();
-  ctx.arc(cx, armBase, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ddd';
-  ctx.beginPath();
-  ctx.arc(cx - 1, armBase - 2, 3, 0, Math.PI * 2);
+  ctx.arc(p.x, armBaseY, 6*ds, 0, Math.PI*2);
   ctx.fill();
 
   ctx.restore();
 }
 
-function drawDropZone() {
-  // 虚线指示下落位置
-  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-  ctx.setLineDash([4, 6]);
+function drawDropIndicator() {
+  if (clawAnimating || coins <= 0) return;
+  const p = project(clawWX, clawWY, clawWZ);
+  const fp = project(clawWX, clawWY, 8);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.setLineDash([3, 6]);
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(clawX, clawY + 18);
-  ctx.lineTo(clawX, CLAW_MAX_Y - 20);
+  ctx.moveTo(p.x, p.y + 22);
+  ctx.lineTo(fp.x, fp.y);
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // 目标十字准心
+  const cx = fp.x, cy = fp.y;
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx-8, cy); ctx.lineTo(cx-4, cy);
+  ctx.moveTo(cx+4, cy); ctx.lineTo(cx+8, cy);
+  ctx.moveTo(cx, cy-8); ctx.lineTo(cx, cy-4);
+  ctx.moveTo(cx, cy+4); ctx.lineTo(cx, cy+8);
+  ctx.stroke();
+}
+
+function drawBackground() {
+  // 后墙
+  const backDS = depthScale(MAX_DEPTH);
+  const backLX = W/2 + (FLOOR_WX_MIN - W/2) * backDS;
+  const backRX = W/2 + (FLOOR_WX_MAX - W/2) * backDS;
+  const backY = FLOOR_FRONT - MAX_DEPTH * 0.5;
+
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, backY);
+  wallGrad.addColorStop(0, theme.bg.top);
+  wallGrad.addColorStop(1, theme.bg.bot);
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, W, backY);
+
+  // 背景星星
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  for (let i = 0; i < 25; i++) {
+    const sx = ((i*137 + 42) % W);
+    const sy = ((i*251 + 17) % (backY - 20)) + 10;
+    const sr = (i%3===0) ? 1.5 : 0.8;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // 上方悬挂装饰灯
+  for (let x = FLOOR_WX_MIN + 30; x < FLOOR_WX_MAX; x += 70) {
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath();
+    ctx.arc(x, 24, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 27); ctx.lineTo(x, 8);
+    ctx.stroke();
+  }
+}
+
+function drawGlassReflection() {
+  // 玻璃反光
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, 'rgba(255,255,255,0.01)');
+  grad.addColorStop(0.3, 'rgba(255,255,255,0.06)');
+  grad.addColorStop(0.35, 'rgba(255,255,255,0.02)');
+  grad.addColorStop(0.7, 'rgba(255,255,255,0.01)');
+  grad.addColorStop(1, 'rgba(255,255,255,0.03)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
 }
 
 function render() {
   ctx.clearRect(0, 0, W, H);
   drawBackground();
+  drawFloor();
+  drawZAxis();
 
-  // draw toys
-  for (const toy of toys) {
-    drawToy(toy);
-  }
+  // 按深度排序玩具
+  const sorted = [...toys].sort((a,b) => a.wy - b.wy);
+  for (const toy of sorted) drawToy3D(toy);
 
-  // draw drop zone indicator
-  if (!clawAnimating && coins > 0) {
-    drawDropZone();
-  }
-
-  drawClaw();
+  drawDropIndicator();
+  drawClaw3D();
+  drawGlassReflection();
 }
 
+// ==================== 游戏循环 ====================
 function gameLoop() {
-  // smooth claw movement
   if (!clawAnimating) {
-    clawX += (clawTargetX - clawX) * 0.25;
-    clawY += (clawTargetY - clawY) * 0.25;
+    clawWX += (targetWX - clawWX) * 0.22;
+    clawWY += (targetWY - clawWY) * 0.22;
   }
+  // Update pity bar to reflect nearest toy
+  if (!clawAnimating) updatePityBar();
   render();
   requestAnimationFrame(gameLoop);
 }
 
-// ============ 键盘控制 ============
+// ==================== 键盘 ====================
 document.addEventListener('keydown', (e) => {
   if (clawAnimating) return;
   switch (e.key) {
-    case 'ArrowLeft':  case 'a': moveClaw(-1, 0); e.preventDefault(); break;
-    case 'ArrowRight': case 'd': moveClaw(1, 0);  e.preventDefault(); break;
-    case 'ArrowUp':    case 'w': moveClaw(0, -1); e.preventDefault(); break;
-    case 'ArrowDown':  case 's': moveClaw(0, 1);  e.preventDefault(); break;
+    case 'ArrowLeft':  case 'a': startMove(-1, 0); e.preventDefault(); break;
+    case 'ArrowRight': case 'd': startMove(1, 0);  e.preventDefault(); break;
+    case 'ArrowUp':    case 'w': startMove(0, -1); e.preventDefault(); break;
+    case 'ArrowDown':  case 's': startMove(0, 1);  e.preventDefault(); break;
     case ' ': case 'Enter':
       if (coins > 0 && !clawAnimating) { grab(); e.preventDefault(); }
       break;
   }
 });
 
-// ============ 触摸支持 ============
-let touchActive = false;
+document.addEventListener('keyup', (e) => {
+  switch (e.key) {
+    case 'ArrowLeft': case 'ArrowRight': case 'ArrowUp': case 'ArrowDown':
+    case 'a': case 'd': case 'w': case 's':
+      stopMove(); break;
+  }
+});
+
+// ==================== 触屏 ====================
 canvas.addEventListener('touchstart', (e) => {
   if (coins > 0 && !clawAnimating) {
     const rect = canvas.getBoundingClientRect();
     const tx = (e.touches[0].clientX - rect.left) * (W / rect.width);
     const ty = (e.touches[0].clientY - rect.top) * (H / rect.height);
-    clawTargetX = Math.max(CLAW_MIN_X, Math.min(CLAW_MAX_X, tx));
-    clawTargetY = Math.max(CLAW_MIN_Y, Math.min(CLAW_MAX_Y, ty));
-    touchActive = true;
+    targetWX = Math.max(FLOOR_WX_MIN, Math.min(FLOOR_WX_MAX, tx));
+    // Map touch Y to world depth
+    const mappedWY = (FLOOR_FRONT - ty) / 0.5;
+    targetWY = Math.max(0, Math.min(MAX_DEPTH, mappedWY));
+    e.preventDefault();
   }
-});
+}, { passive: false });
 
 canvas.addEventListener('touchmove', (e) => {
-  if (touchActive && !clawAnimating) {
+  if (!clawAnimating) {
     const rect = canvas.getBoundingClientRect();
     const tx = (e.touches[0].clientX - rect.left) * (W / rect.width);
     const ty = (e.touches[0].clientY - rect.top) * (H / rect.height);
-    clawTargetX = Math.max(CLAW_MIN_X, Math.min(CLAW_MAX_X, tx));
-    clawTargetY = Math.max(CLAW_MIN_Y, Math.min(CLAW_MAX_Y, ty));
+    targetWX = Math.max(FLOOR_WX_MIN, Math.min(FLOOR_WX_MAX, tx));
+    const mappedWY = (FLOOR_FRONT - ty) / 0.5;
+    targetWY = Math.max(0, Math.min(MAX_DEPTH, mappedWY));
   }
   e.preventDefault();
 }, { passive: false });
 
-canvas.addEventListener('touchend', () => {
-  if (touchActive && coins > 0 && !clawAnimating) {
-    grab();
-  }
-  touchActive = false;
+canvas.addEventListener('touchend', (e) => {
+  if (coins > 0 && !clawAnimating) grab();
 });
 
-// ============ 初始化 ============
-spawnToys(16);
+// ==================== 初始化 ====================
+function init() {
+  buildThemeSelector();
+  switchTheme(0);
+  document.getElementById('grabBtn').disabled = false;
+  document.getElementById('hintText').textContent = '🪙 赠送3枚币！▲▼移动深度(XY) ◀▶左右 空格抓取';
+}
+
+init();
 gameLoop();
-document.getElementById('grabBtn').disabled = false;
-document.getElementById('hintText').textContent = '🪙 已赠送3枚游戏币！移动爪子开始抓吧~';
 </script>
 </body>
 </html>
